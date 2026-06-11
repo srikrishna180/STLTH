@@ -10,6 +10,10 @@ const EMAIL_TO   = process.env.EMAIL_TO!;
 
 // ── Server action ────────────────────────────────────────────
 export async function action({ request }: ActionFunctionArgs) {
+
+    console.log("FROM:", process.env.EMAIL_FROM);
+    console.log("TO:", process.env.EMAIL_TO);
+    console.log("KEY:", process.env.RESEND_API_KEY?.slice(0, 8));
     const ONE_MB = 1024 * 1024;
     const fileBuffers: Record<string, { buffer: Buffer; filename: string }> = {};
 
@@ -63,7 +67,7 @@ export async function action({ request }: ActionFunctionArgs) {
 
     try {
         const resend = new Resend(process.env.RESEND_API_KEY);
-        await resend.emails.send({
+        const { data, error } =  await resend.emails.send({
             from: EMAIL_FROM,
             to:   EMAIL_TO,
             subject: `New STLTH Booking — ${fullName}`,
@@ -97,6 +101,9 @@ export async function action({ request }: ActionFunctionArgs) {
       `,
             attachments,
         });
+
+        console.log("Resend data:", data);
+        console.log("Resend error:", error);
 
         return { ok: true };
     } catch (err) {
